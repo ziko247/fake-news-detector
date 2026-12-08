@@ -15,7 +15,8 @@ uv venv --python 3.12 .venv
 uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 & .venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 Attends que le terminal affiche `Application startup complete`. Le premier démarrage peut télécharger le modèle E5 depuis Hugging Face.
 
 ### Interface Streamlit en local
@@ -25,6 +26,7 @@ Laisse le premier terminal ouvert. Ouvre un deuxième terminal PowerShell dans l
 ```powershell
 & .venv/Scripts/python.exe -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1
 ```
+python -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1
 
 Ouvre [le formulaire local](http://127.0.0.1:8501). Clique sur **Charger l’article de démonstration**, puis sur **Analyser le texte**. Tu peux aussi coller le contenu de [l’article de démonstration](data/demo-rgph.txt).
 
