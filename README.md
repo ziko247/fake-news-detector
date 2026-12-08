@@ -33,7 +33,7 @@ Laisse FastAPI tourner. Ouvre un deuxième terminal PowerShell dans le même dos
 & .venv/Scripts/python.exe -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1 --server.port 8502
 ```
 
-Ouvre [le formulaire local](http://127.0.0.1:8502). Clique sur **Charger l’article de démonstration**, puis sur **Analyser le texte**. Tu peux aussi coller le contenu de [l’article de démonstration](data/demo-rgph.txt).
+Ouvre [le formulaire local](http://127.0.0.1:8502). Déplie **Exemples de démonstration**, clique sur **Charger l’article de démonstration**, puis sur **Analyser le texte**. Tu peux aussi coller le contenu de [l’article de démonstration](data/demo-rgph.txt).
 
 | Ce que dit l’article | Résultat attendu | Pourquoi |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Le chômage national est couvert de 2023 à 2025 et les taux urbain et rural pou
 
 FastAPI lit `NEWSDATA_API_KEY` dans le fichier `.env` à la racine du projet. Si ce fichier manque, copie `.env.example` vers `.env` et renseigne ta clé. Redémarre FastAPI après une modification du fichier.
 
-Le fil **Actualités du Maroc** se charge à l’ouverture, à gauche du formulaire. Il affiche les trois articles les plus récents. Clique sur **Voir plus** pour afficher les trois suivants. Sur un petit écran, le fil apparaît sous le formulaire.
+Le fil **Actualités du Maroc** se charge à l’ouverture, à gauche du formulaire. Les quatre articles les plus récents sont disposés par rangées de deux sur ordinateur. Clique sur **Voir plus** pour afficher les quatre suivants. Sur téléphone, les articles s’affichent un par un sous le formulaire.
 
 1. Entre un mot-clé comme `chômage` et clique sur **Chercher des articles**. Pour actualiser le fil, lance la recherche avec le champ vide.
 2. Clique sur **Charger l’extrait** pour remplir le formulaire avec le titre et le résumé, ou sur **Lire l’article** pour ouvrir le texte complet.

@@ -17,6 +17,7 @@ st.html(Path(__file__).with_name("style.css"))
 st.title("Vérifier les chiffres du Maroc")
 st.write("Comparez les chiffres d’un article aux publications du HCP sur le recensement, le chômage et l’inflation.")
 article_key = "article_text"
+news_page_size = 4
 endpoint = os.environ.get("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 
 
@@ -27,7 +28,7 @@ def load_news_article(article):
 
 
 def show_more_news():
-    st.session_state.news_limit = st.session_state.get("news_limit", 3) + 3
+    st.session_state.news_visible_count = st.session_state.get("news_visible_count", news_page_size) + news_page_size
 
 
 def show_passage(passage):
@@ -41,11 +42,12 @@ def render_verification():
         "Recensement": "demo-rgph.txt",
         "Chômage et inflation": "demo-economie.txt",
     }
-    demo = st.selectbox("Thème de la démonstration", demo_files)
-    if st.button("Charger l’article de démonstration"):
-        demo_path = Path(__file__).resolve().parents[1] / "data" / demo_files[demo]
-        st.session_state[article_key] = demo_path.read_text(encoding="utf-8")
-        st.session_state.pop("analysis", None)
+    with st.expander("Exemples de démonstration"):
+        demo = st.selectbox("Thème de la démonstration", demo_files)
+        if st.button("Charger l’article de démonstration"):
+            demo_path = Path(__file__).resolve().parents[1] / "data" / demo_files[demo]
+            st.session_state[article_key] = demo_path.read_text(encoding="utf-8")
+            st.session_state.pop("analysis", None)
     with st.form("article", border=True):
         text = st.text_area(
             "Texte de l’article", height=200, key=article_key, max_chars=12_000,
@@ -104,13 +106,16 @@ def render_news():
     st.header("Actualités du Maroc", anchor=False)
     st.caption("Articles récents en français via NewsData.io.")
     with st.form("news_search", border=False):
-        keywords = st.text_input("Mots-clés", max_chars=100, placeholder="Ex. chômage, transport")
-        st.caption("Laissez le champ vide pour actualiser le fil.")
-        search_requested = st.form_submit_button("Chercher des articles")
+        with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
+            keywords = st.text_input(
+                "Mots-clés", max_chars=100, placeholder="Ex. chômage, transport",
+                help="Laissez le champ vide pour actualiser le fil.",
+            )
+            search_requested = st.form_submit_button("Chercher des articles")
 
     if search_requested or "news" not in st.session_state:
         st.session_state.news = None
-        st.session_state.news_limit = 3
+        st.session_state.news_visible_count = news_page_size
         st.session_state.pop("news_error", None)
         query = urlencode({"q": keywords.strip()})
         try:
@@ -134,25 +139,27 @@ def render_news():
     if not articles:
         st.info("Aucun article trouvé. Essayez d’autres mots-clés.")
         return
-    limit = st.session_state.get("news_limit", 3)
-    for index, article in enumerate(articles[:limit]):
-        with st.container(border=True, key=f"article_card_{index}"):
-            st.html(f'<h3>{escape(article.title)}</h3>')
-            publication_date = article.published_at[:10] if article.published_at else None
-            details = [value for value in (article.source, publication_date) if value]
-            if details:
-                st.text(" · ".join(details))
-            if article.description:
-                st.text(article.description)
-            st.link_button("Lire l’article", str(article.url))
-            st.button("Charger l’extrait", key=f"news_{index}", on_click=load_news_article, args=(article,))
+    limit = st.session_state.get("news_visible_count", news_page_size)
+    with st.container(key="article_grid"):
+        for index, article in enumerate(articles[:limit]):
+            with st.container(border=True, key=f"article_card_{index}"):
+                st.html(f'<h3 class="news-title">{escape(article.title)}</h3>')
+                publication_date = article.published_at[:10] if article.published_at else None
+                details = [escape(value) for value in (article.source, publication_date) if value]
+                if details:
+                    st.html(f'<p class="news-meta">{", ".join(details)}</p>')
+                if article.description:
+                    st.html(f'<p class="news-excerpt">{escape(article.description)}</p>')
+                with st.container(horizontal=True, gap="small"):
+                    st.link_button("Lire l’article", str(article.url))
+                    st.button("Charger l’extrait", key=f"news_{index}", on_click=load_news_article, args=(article,))
     if limit < len(articles):
         st.button("Voir plus", key="more_news", on_click=show_more_news)
 
 
 # The form comes first in the document and on mobile. CSS places the feed on the left on desktop.
 with st.container(key="verification_workspace"):
-    verification_column, news_column = st.columns([2, 1], gap="large")
+    verification_column, news_column = st.columns([1, 1.35], gap="medium")
     with verification_column:
         render_verification()
     with news_column:

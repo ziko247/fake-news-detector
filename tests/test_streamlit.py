@@ -15,23 +15,21 @@ class FormTests(unittest.TestCase):
         self.news_data = b'{"articles":[{"title":"Un titre","description":"Un extrait.","url":"https://example.com/test"}]}'
         self.page = AppTest.from_file(str(self.root / "frontend/streamlit_app.py"))
 
-    def test_feed_reveals_three_at_a_time_and_resets_after_search(self):
-        articles = [{"title": f"Article {index}", "url": f"https://example.com/{index}"} for index in range(7)]
+    def test_feed_reveals_four_at_a_time_and_resets_after_search(self):
+        articles = [{"title": f"Article {index}", "url": f"https://example.com/{index}"} for index in range(8)]
         data = json.dumps({"articles": articles}).encode()
         with patch("urllib.request.urlopen", side_effect=lambda *args, **kwargs: io.BytesIO(data)) as send:
             page = self.page.run()
             def visible():
                 return sum((button.key or "").startswith("news_") for button in page.button)
 
-            self.assertEqual(visible(), 3)
+            self.assertEqual(visible(), 4)
             page.button(key="more_news").click().run()
-            self.assertEqual(visible(), 6)
-            page.button(key="more_news").click().run()
-            self.assertEqual(visible(), 7)
+            self.assertEqual(visible(), 8)
             self.assertFalse(any(button.key == "more_news" for button in page.button))
             self.assertEqual(send.call_count, 1)
             page.button[2].click().run()
-            self.assertEqual(visible(), 3)
+            self.assertEqual(visible(), 4)
             self.assertEqual(send.call_count, 2)
 
     def test_search_loads_excerpt_without_running_analysis(self):
