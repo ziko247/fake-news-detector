@@ -1,8 +1,9 @@
 /* Hallmark · app: registre RGPH · theme: Almanac · genre: editorial · v2.0.0 */
 /* Critique: le filet sépare la saisie du dossier de preuves. */
 :root {
-  --rule: #435568;
-  --focus: #962253;
+  --rule: #63738a;
+  --caption: #aab8c9;
+  --focus: #f1a5c0;
   --reading-face: Georgia, Cambria, serif;
 }
 html, body { overflow-x: clip; }
@@ -18,7 +19,7 @@ h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-[data-testid="stCaptionContainer"] p { color: var(--rule); }
+[data-testid="stCaptionContainer"] p { color: var(--caption); }
 [data-testid="stForm"] {
   background: var(--st-secondary-background-color);
   padding: clamp(1rem, 3vw, 2rem);

@@ -26,6 +26,10 @@ def load_news_article(article):
     st.session_state.pop("analysis", None)
 
 
+def show_more_news():
+    st.session_state.news_limit = st.session_state.get("news_limit", 3) + 3
+
+
 def show_passage(passage):
     st.text(passage.extrait)
     st.markdown(f"[Ouvrir la publication du HCP ({passage.id})]({passage.url})")
@@ -106,6 +110,7 @@ def render_news():
 
     if search_requested or "news" not in st.session_state:
         st.session_state.news = None
+        st.session_state.news_limit = 3
         st.session_state.pop("news_error", None)
         query = urlencode({"q": keywords.strip()})
         try:
@@ -129,7 +134,8 @@ def render_news():
     if not articles:
         st.info("Aucun article trouvé. Essayez d’autres mots-clés.")
         return
-    for index, article in enumerate(articles):
+    limit = st.session_state.get("news_limit", 3)
+    for index, article in enumerate(articles[:limit]):
         with st.container(border=True, key=f"article_card_{index}"):
             st.html(f'<h3>{escape(article.title)}</h3>')
             publication_date = article.published_at[:10] if article.published_at else None
@@ -140,6 +146,8 @@ def render_news():
                 st.text(article.description)
             st.link_button("Lire l’article", str(article.url))
             st.button("Charger l’extrait", key=f"news_{index}", on_click=load_news_article, args=(article,))
+    if limit < len(articles):
+        st.button("Voir plus", key="more_news", on_click=show_more_news)
 
 
 # The form comes first in the document and on mobile. CSS places the feed on the left on desktop.

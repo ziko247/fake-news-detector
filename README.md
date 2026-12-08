@@ -4,31 +4,36 @@ Colle un article en français dans le formulaire. L’application repère les ph
 
 ## Lancer la démo sur Windows
 
-Ouvre PowerShell dans le dossier du projet. Si tu as déjà utilisé l’application sur ce poste, l’environnement `.venv` est probablement prêt. Dans ce cas, lance directement la dernière commande du premier bloc.
+Ouvre PowerShell à la racine du projet, dans le dossier qui contient `requirements.txt`. Si les dépendances sont déjà installées dans `.venv`, passe directement au démarrage de FastAPI.
 
-### API FastAPI en local
+### Première installation
 
-Dans le premier terminal, les deux premières commandes préparent Python 3.12 et installent les dépendances avec `uv`. La dernière démarre FastAPI, le serveur qui analyse le texte.
+Utilise `uv` pour créer l’environnement Python 3.12 et installer les dépendances.
 
 ```powershell
 uv venv --python 3.12 .venv
 uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+```
+
+### API FastAPI en local
+
+Dans le premier terminal, démarre FastAPI sur le port 8000. Il analyse le texte et alimente le fil d’actualités.
+
+```powershell
 & .venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
+
 Attends que le terminal affiche `Application startup complete`. Le premier démarrage peut télécharger le modèle E5 depuis Hugging Face.
 
 ### Interface Streamlit en local
 
-Laisse le premier terminal ouvert. Ouvre un deuxième terminal PowerShell dans le même dossier et lance Streamlit, qui affiche le formulaire.
+Laisse FastAPI tourner. Ouvre un deuxième terminal PowerShell dans le même dossier et lance Streamlit sur le port 8502 pour éviter le conflit avec l’autre projet sur le port 8501.
 
 ```powershell
-& .venv/Scripts/python.exe -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1
+& .venv/Scripts/python.exe -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1 --server.port 8502
 ```
-python -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1
 
-Ouvre [le formulaire local](http://127.0.0.1:8501). Clique sur **Charger l’article de démonstration**, puis sur **Analyser le texte**. Tu peux aussi coller le contenu de [l’article de démonstration](data/demo-rgph.txt).
+Ouvre [le formulaire local](http://127.0.0.1:8502). Clique sur **Charger l’article de démonstration**, puis sur **Analyser le texte**. Tu peux aussi coller le contenu de [l’article de démonstration](data/demo-rgph.txt).
 
 | Ce que dit l’article | Résultat attendu | Pourquoi |
 | --- | --- | --- |
@@ -51,20 +56,21 @@ Le chômage national est couvert de 2023 à 2025 et les taux urbain et rural pou
 
 ## Chercher un article avec NewsData.io
 
-FastAPI lit `NEWSDATA_API_KEY` dans le fichier `.env` à la racine du projet. Sur un autre poste, copie `.env.example` vers `.env` et renseigne ta clé. Si FastAPI tourne déjà, arrête-le avec `Ctrl+C`, puis relance-le.
+FastAPI lit `NEWSDATA_API_KEY` dans le fichier `.env` à la racine du projet. Si ce fichier manque, copie `.env.example` vers `.env` et renseigne ta clé. Redémarre FastAPI après une modification du fichier.
 
-```powershell
-uv pip install --python .venv/Scripts/python.exe -r requirements.txt
-& .venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-Le fil **Actualités du Maroc** se charge à l’ouverture, à gauche du formulaire. Sur un petit écran, il apparaît sous le formulaire.
+Le fil **Actualités du Maroc** se charge à l’ouverture, à gauche du formulaire. Il affiche les trois articles les plus récents. Clique sur **Voir plus** pour afficher les trois suivants. Sur un petit écran, le fil apparaît sous le formulaire.
 
 1. Entre un mot-clé comme `chômage` et clique sur **Chercher des articles**. Pour actualiser le fil, lance la recherche avec le champ vide.
 2. Clique sur **Charger l’extrait** pour remplir le formulaire avec le titre et le résumé, ou sur **Lire l’article** pour ouvrir le texte complet.
 3. Lance **Analyser le texte**. Le verdict et les sources apparaissent sous le champ de saisie.
 
 FastAPI utilise les filtres Maroc et français de NewsData.io et renvoie jusqu’à huit articles. Le flux peut inclure des médias étrangers. Les verdicts s’appuient sur le corpus du HCP, qui couvre le recensement, le chômage et l’inflation. [Documentation NewsData.io](https://newsdata.io/documentation/latest-news-api)
+
+### Si le fil est indisponible
+
+- Si [la page FastAPI](http://127.0.0.1:8000/docs) ne s’ouvre pas, lance FastAPI dans le premier terminal.
+- Si la page s’ouvre, consulte [la réponse du fil](http://127.0.0.1:8000/actualites). Une réponse avec une liste `articles` indique que l’API a répondu. Si la clé manque ou est refusée, vérifie `.env` puis redémarre FastAPI.
+- Une fois FastAPI prêt, retourne sur Streamlit et clique sur **Chercher des articles** avec le champ vide.
 
 ## Comment lire les résultats
 
