@@ -58,9 +58,11 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 & .venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-1. Dans Streamlit, ouvre **Chercher des articles en français**.
-2. Entre un mot-clé comme `chômage` ou laisse le champ vide pour afficher les articles les plus récents. Clique sur **Chercher des articles**.
-3. Clique sur **Charger l’extrait** pour remplir le formulaire avec le titre et le résumé, ou sur **Lire l’article** pour ouvrir le texte complet. Lance ensuite **Analyser le texte**.
+Le fil **Actualités du Maroc** se charge à l’ouverture, à gauche du formulaire. Sur un petit écran, il apparaît sous le formulaire.
+
+1. Entre un mot-clé comme `chômage` et clique sur **Chercher des articles**. Pour actualiser le fil, lance la recherche avec le champ vide.
+2. Clique sur **Charger l’extrait** pour remplir le formulaire avec le titre et le résumé, ou sur **Lire l’article** pour ouvrir le texte complet.
+3. Lance **Analyser le texte**. Le verdict et les sources apparaissent sous le champ de saisie.
 
 FastAPI utilise les filtres Maroc et français de NewsData.io et renvoie jusqu’à huit articles. Le flux peut inclure des médias étrangers. Les verdicts s’appuient sur le corpus du HCP, qui couvre le recensement, le chômage et l’inflation. [Documentation NewsData.io](https://newsdata.io/documentation/latest-news-api)
 
