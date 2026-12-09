@@ -1,6 +1,6 @@
 # Plateforme intelligente de détection des informations trompeuses
 
-Colle un article en français pour vérifier certains chiffres sur le recensement marocain, le chômage et l’inflation. L’application compare les affirmations aux publications du Haut-Commissariat au Plan (HCP) et affiche ses sources.
+Colle un article en français pour vérifier certains chiffres sur le Maroc. L’application compare les affirmations à des publications officielles, dont celles du Haut-Commissariat au Plan (HCP) et le rapport de la Cour des comptes sur la circulation à Casablanca.
 
 ## Lancer la démo sur Windows
 
@@ -36,6 +36,8 @@ Ouvre [Streamlit sur le port 8502](http://127.0.0.1:8502). Sous **Exemples de d�
 Pour charger le fil, renseigne `NEWSDATA_API_KEY` dans `.env` à la racine. Tu peux partir de [l’exemple de configuration](.env.example). Redémarre FastAPI après avoir modifié la clé.
 
 Dans le fil, **Charger l’extrait** copie le titre et le résumé dans le formulaire. Si le fil est indisponible, vérifie que [FastAPI répond](http://127.0.0.1:8000/docs), puis recharge la page.
+
+Pendant l’analyse, l’application recherche aussi des articles sur les thèmes qu’elle reconnaît, comme le financement ou le transport. Elle affiche les résultats de recherche sous le verdict. Si un article contient un lien HTML vers le HCP, l’application peut lire la publication et comparer un chiffre correspondant. Le corpus local reste utilisable lorsque la recherche est indisponible.
 
 ## Pour aller plus loin
 

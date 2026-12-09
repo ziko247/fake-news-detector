@@ -4,6 +4,7 @@ import logging
 import os
 from pathlib import Path
 from contextlib import asynccontextmanager
+from functools import partial
 from http.client import HTTPException as TransportError
 from typing import Annotated
 
@@ -23,12 +24,14 @@ async def lifespan(_: FastAPI):
     load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     path = Path(os.environ.get("RGPH_DB_PATH", Path(__file__).resolve().parents[1] / "data" / "history.sqlite3"))
     initialize(path)
-    yield {"analyze": build_article_analyzer(), "db_path": path}
+    api_key = os.environ.get("NEWSDATA_API_KEY", "").strip()
+    search_articles = partial(search_news, api_key) if api_key else None
+    yield {"analyze": build_article_analyzer(search_articles=search_articles), "db_path": path}
 
 
 app = FastAPI(
     title="Vérification des chiffres du Maroc",
-    description="Vérification d’affirmations sur le recensement, le chômage et l’inflation dans les publications du HCP.",
+    description="Vérification de chiffres sur le Maroc à partir de publications officielles.",
     lifespan=lifespan,
 )
 

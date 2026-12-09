@@ -10,20 +10,21 @@ from fastapi.testclient import TestClient
 
 from app.analysis import analyze_article, load_passages
 from app.main import app
+from app.schemas import NewsArticle, NewsResponse
 from app.storage import connection, initialize
 
 
 class AnalysisApiTests(unittest.TestCase):
     def setUp(self):
         self.db_path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "test.sqlite3"
-        self.enterContext(patch.dict(os.environ, RGPH_DB_PATH=str(self.db_path)))
+        self.enterContext(patch.dict(os.environ, RGPH_DB_PATH=str(self.db_path), NEWSDATA_API_KEY=""))
         passages = load_passages()
         self.analyzer = Mock(
             side_effect=lambda text: analyze_article(text, passages, lambda _: [("P01", 0.99)])
         )
         builder = self.enterContext(patch("app.main.build_article_analyzer", return_value=self.analyzer))
         self.client = self.enterContext(TestClient(app))
-        builder.assert_called_once_with()
+        builder.assert_called_once_with(search_articles=None)
 
     def test_returns_typed_sourced_analysis(self):
         text = "Au 1er septembre 2024, le Maroc comptait 36 828 330 habitants."
@@ -142,3 +143,40 @@ class AnalysisApiTests(unittest.TestCase):
             response = self.client.get("/actualites")
         self.assertEqual(response.status_code, 502)
         self.assertNotIn("test-key", response.text)
+
+
+class NewsEvidenceApiTests(unittest.TestCase):
+    def test_news_link_to_official_publication_can_verify_new_value(self):
+        url = "https://www.hcp.ma/Resultats-annuels-du-marche-du-travail.html"
+        news = NewsResponse(articles=[
+            NewsArticle(title="Le taux de chômage au Maroc était de 9 % en 2026.",
+                        description=f"Voir {url}.", url="https://example.com/emploi")
+        ])
+        official = "Le taux de chômage au Maroc était de 14 % en 2026."
+        publication = MagicMock(status=200)
+        publication.getheader.return_value = "text/html; charset=utf-8"
+        publication.headers.get_content_charset.return_value = "utf-8"
+        publication.read.return_value = f"<p>{official}</p>".encode()
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.dict(os.environ, NEWSDATA_API_KEY="test-key", RGPH_DB_PATH=str(Path(directory) / "test.sqlite3")),
+            patch("app.search.build_e5_ranker", return_value=lambda _: [("P18", 1.0)]),
+            patch("app.main.search_news", return_value=news) as search,
+            patch("app.hcp.HTTPSConnection") as hcp,
+            TestClient(app) as client,
+        ):
+            hcp.return_value.getresponse.return_value.__enter__.return_value = publication
+            response = client.post("/analyses", json={"texte": (
+                "Le taux de chômage au Maroc était de 9 % en 2026. "
+                "Le taux de chômage au Maroc était de 14 % en 2026."
+            )})
+        self.assertEqual(response.status_code, 200)
+        contradicted, supported = response.json()["affirmations"]
+        self.assertEqual(contradicted["statut"], "Contredite")
+        self.assertEqual(supported["statut"], "Appuyée par les sources")
+        self.assertEqual(contradicted["preuves"][0]["url"], url)
+        self.assertEqual(contradicted["preuves"][0]["extrait"], official)
+        self.assertEqual(contradicted["articles_consultes"][0]["url"], "https://example.com/emploi")
+        search.assert_called_once_with("test-key", "chômage 2026")
+        hcp.assert_called_once_with("www.hcp.ma", timeout=4)
+        hcp.return_value.request.assert_called_once_with("GET", urlsplit(url).path)

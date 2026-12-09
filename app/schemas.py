@@ -24,12 +24,22 @@ class EvidenceResponse(PassageResponse):
     relation: Relation
 
 
+class NewsArticle(BaseModel):
+    title: str = Field(min_length=1)
+    description: str | None = None
+    source: str | None = None
+    published_at: str | None = None
+    url: AnyHttpUrl
+
+
 class ClaimResponse(BaseModel):
     affirmation: str
     statut: Status
     explication: str
     preuves: list[EvidenceResponse]
     passages_consultes: list[PassageResponse]
+    articles_consultes: list[NewsArticle] = Field(default_factory=list)
+    recherche_actualites: str | None = None
 
 
 class AnalysisResponse(BaseModel):
@@ -38,14 +48,6 @@ class AnalysisResponse(BaseModel):
 
 class ErrorResponse(BaseModel):
     detail: str
-
-
-class NewsArticle(BaseModel):
-    title: str = Field(min_length=1)
-    description: str | None = None
-    source: str | None = None
-    published_at: str | None = None
-    url: AnyHttpUrl
 
 
 class NewsResponse(BaseModel):

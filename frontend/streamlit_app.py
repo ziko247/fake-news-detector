@@ -1,11 +1,11 @@
-"""Interface de vérification des chiffres du HCP."""
+"""Interface de vérification des chiffres du Maroc."""
 
 import os
 from html import escape
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 import streamlit as st
@@ -15,7 +15,7 @@ from app.schemas import AnalysisRequest, AnalysisResponse, NewsResponse
 st.set_page_config(page_title="Vérifier un article · Maroc", layout="wide")
 st.html(Path(__file__).with_name("style.css"))
 st.title("Vérifier les chiffres du Maroc")
-st.write("Comparez les chiffres d’un article aux publications du HCP sur le recensement, le chômage et l’inflation.")
+st.write("Vérifiez des chiffres d’articles sur le Maroc à partir de publications officielles.")
 article_key = "article_text"
 news_page_size = 4
 endpoint = os.environ.get("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
@@ -33,7 +33,8 @@ def show_more_news():
 
 def show_passage(passage):
     st.text(passage.extrait)
-    st.markdown(f"[Ouvrir la publication du HCP ({passage.id})]({passage.url})")
+    source = "de la Cour des comptes" if urlsplit(passage.url).hostname == "www.courdescomptes.ma" else "du HCP"
+    st.markdown(f"[Ouvrir la publication {source} ({passage.id})]({passage.url})")
 
 
 def render_verification():
@@ -65,7 +66,7 @@ def render_verification():
             try:
                 payload = AnalysisRequest(texte=text).model_dump_json().encode("utf-8")
                 request = Request(f"{endpoint}/analyses", data=payload, headers={"Content-Type": "application/json"})
-                with st.spinner("Recherche dans les publications du HCP…"), urlopen(request, timeout=60) as reply:
+                with st.spinner("Vérification des sources et recherche d’actualités…"), urlopen(request, timeout=60) as reply:
                     st.session_state.analysis = AnalysisResponse.model_validate_json(reply.read())
             except HTTPError as error:
                 if error.code == 422:
@@ -84,7 +85,7 @@ def render_verification():
         if not claims:
             st.info("Aucune affirmation chiffrée à vérifier n’a été repérée dans ce texte.")
         else:
-            st.caption("Les statuts portent sur les passages du corpus. Les extraits reformulent les publications du HCP.")
+            st.caption("Les preuves viennent des publications officielles citées. Les actualités donnent des pistes de recherche.")
         for claim in claims:
             colors = {"Appuyée par les sources": "green", "Contredite": "red"}
             st.badge(claim.statut.value, color=colors.get(claim.statut, "gray"))
@@ -99,6 +100,15 @@ def render_verification():
                 with st.expander("Passages consultés sans valeur de preuve"):
                     for passage in others:
                         show_passage(passage)
+            if claim.recherche_actualites:
+                st.caption(claim.recherche_actualites)
+            if claim.articles_consultes:
+                with st.expander(f"Actualités consultées ({len(claim.articles_consultes)})"):
+                    for article in claim.articles_consultes:
+                        st.text(article.title)
+                        if article.source:
+                            st.caption(article.source)
+                        st.link_button("Lire l’article", str(article.url))
             st.divider()
 
 
