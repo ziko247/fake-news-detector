@@ -29,7 +29,7 @@ Laisse FastAPI tourner. Dans un deuxième terminal, toujours dans le dossier du 
 & .venv/Scripts/python.exe -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1 --server.port 8502
 ```
 
-Ouvre [Streamlit sur le port 8502](http://127.0.0.1:8502). Sous **Exemples de démonstration**, choisis **Recensement**, clique sur **Charger l’article de démonstration**, puis sur **Analyser le texte**. La démo donne une affirmation appuyée, une contredite et une insuffisamment documentée. [Résultats attendus des démos](docs/notes-techniques.md#résultats-attendus-des-démos)
+Ouvre [Streamlit sur le port 8502](http://127.0.0.1:8502), colle ton texte dans le formulaire, puis clique sur **Analyser le texte**.
 
 ## Fil d’actualités
 

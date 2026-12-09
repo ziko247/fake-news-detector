@@ -39,20 +39,9 @@ def show_passage(passage):
 
 def render_verification():
     st.header("Vérifier un texte", anchor=False)
-    demo_files = {
-        "Recensement": "demo-rgph.txt",
-        "Chômage et inflation": "demo-economie.txt",
-    }
-    with st.expander("Exemples de démonstration"):
-        demo = st.selectbox("Thème de la démonstration", demo_files)
-        if st.button("Charger l’article de démonstration"):
-            demo_path = Path(__file__).resolve().parents[1] / "data" / demo_files[demo]
-            st.session_state[article_key] = demo_path.read_text(encoding="utf-8")
-            st.session_state.pop("analysis", None)
     with st.form("article", border=True):
         text = st.text_area(
             "Texte de l’article", height=200, key=article_key, max_chars=12_000,
-            placeholder="Au 1er septembre 2024, le Maroc comptait 36 828 330 habitants.",
             help="Le prototype vérifie certaines formulations chiffrées, dont les taux annuels de chômage et d’inflation.",
         )
         st.caption("Le texte et les résultats sont enregistrés dans la base locale du serveur.")
